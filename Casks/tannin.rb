@@ -8,7 +8,7 @@ cask "tannin" do
   homepage "https://github.com/tannin-app/tannin"
 
   auto_updates true
-  depends_on macos: :sonoma
+  depends_on macos: :golden_gate
 
   app "Tannin.app"
 

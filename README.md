@@ -19,6 +19,8 @@ brew tap tannin-app/tap
 brew install --cask tannin
 ```
 
+The cask needs macOS 27 or later.
+
 Homebrew's main cask repository takes only casks that pass Gatekeeper, and tannin is not signed
 with an Apple Developer ID, so it is in this tap.
 
