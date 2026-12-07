@@ -8,6 +8,7 @@ The Homebrew tap of [tannin](https://github.com/tannin-app/tannin).
 
 - [Installing](#installing)
 - [Opening the application the first time](#opening-the-application-the-first-time)
+- [Updating and removing](#updating-and-removing)
 - [Building and contributing](#building-and-contributing)
 - [Authors and acknowledgment](#authors-and-acknowledgment)
 
@@ -26,6 +27,19 @@ with an Apple Developer ID, so it is in this tap.
 macOS refuses the application on the first start. The steps are in the "Installing" section of the
 [tannin README](https://github.com/tannin-app/tannin#installing), with the SHA-1 of the certificate
 the application is signed with.
+
+## Updating and removing
+
+The application updates itself through Sparkle. The cask is marked `auto_updates`, and
+`brew upgrade` skips it unless `--greedy` is given.
+
+```bash
+brew uninstall --cask tannin
+brew uninstall --zap --cask tannin
+```
+
+`--zap` also deletes `~/Library/Application Support/Tannin`, with every engine, bottle and installed
+game, and the preferences of the application.
 
 ## Building and contributing
 
