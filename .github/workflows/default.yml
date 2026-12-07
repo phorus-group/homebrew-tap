@@ -1,0 +1,39 @@
+name: "Default Workflow"
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    types: [opened, edited, synchronize]
+  push:
+    branches:
+      - main
+
+jobs:
+  tap:
+    uses: phorus-group/workflows/.github/workflows/mac.tap.brew.yml@main
+    permissions:
+      contents: read
+      checks: read
+    with:
+      tap: tannin-app/tap
+      casks: tannin
+      slack-failure-channel: ${{ vars.SLACK_FAILURE_CHANNEL }}
+    secrets:
+      slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+
+  ci-assistant:
+    needs: [tap]
+    if: ${{ failure() }}
+    uses: phorus-group/workflows/.github/workflows/ci-assistant.yml@main
+    with:
+      slack-failure-channel: ${{ vars.SLACK_FAILURE_CHANNEL }}
+      slack-thread-ts: ${{ needs.tap.outputs.slack-failure-thread-ts }}
+      admin-users: ${{ vars.CI_ASSISTANT_ADMIN_USERS }}
+      banned-users: ${{ vars.CI_ASSISTANT_BANNED_USERS }}
+      github-app-id: "3210197"
+    secrets:
+      claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+      github-app-private-key: ${{ secrets.CI_ASSISTANT_PRIVATE_KEY }}
