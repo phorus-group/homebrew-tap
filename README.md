@@ -1,20 +1,36 @@
-# Tannin-app Tap
+# homebrew-tap
 
-## How do I install packages?
+[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg?style=flat)](LICENSE)
 
-`brew install tannin-app/tap/<package>`
+The Homebrew tap of [tannin](https://github.com/tannin-app/tannin).
 
-You can also run `brew tap tannin-app/tap` and then install by name.
-If a formula and a cask share a name, use `brew install --cask` to select the cask.
+### Table of contents
 
-Or, in a `brew bundle` `Brewfile`:
+- [Installing](#installing)
+- [Opening the application the first time](#opening-the-application-the-first-time)
+- [Building and contributing](#building-and-contributing)
+- [Authors and acknowledgment](#authors-and-acknowledgment)
 
-```ruby
-tap "tannin-app/tap"
-brew "<formula>"
-cask "<cask>"
+## Installing
+
+```bash
+brew tap tannin-app/tap
+brew install --cask tannin
 ```
 
-## Documentation
+Homebrew's main cask repository takes only casks that pass Gatekeeper, and tannin is not signed
+with an Apple Developer ID, so it is in this tap.
 
-`brew help`, `man brew` or check [Homebrew's documentation](https://docs.brew.sh).
+## Opening the application the first time
+
+macOS refuses the application on the first start. The steps are in the "Installing" section of the
+[tannin README](https://github.com/tannin-app/tannin#installing), with the SHA-1 of the certificate
+the application is signed with.
+
+## Building and contributing
+
+See [Contributing guidelines](CONTRIBUTING.md).
+
+## Authors and acknowledgment
+
+Developed and maintained by the [Phorus Group](https://phorus.group) team.
