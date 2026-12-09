@@ -27,8 +27,8 @@ with an Apple Developer ID, so it is in this tap.
 ## Opening the application the first time
 
 macOS refuses the application on the first start. The steps are in the "Installing" section of the
-[tannin README](https://github.com/tannin-app/tannin#installing), with the SHA-1 of the certificate
-the application is signed with.
+[tannin README](https://github.com/tannin-app/tannin#installing). The application is signed with the
+certificate "Tannin Code Signing", SHA-1 `E4A3BD8BEB15FB0AF94C9D413C88A1198D1B0B01`.
 
 ## Updating and removing
 
