@@ -2,7 +2,7 @@
 
 [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg?style=flat)](LICENSE)
 
-The Homebrew tap of [tannin](https://github.com/tannin-app/tannin).
+The Homebrew tap of [Tannin](https://github.com/tannin-app/tannin).
 
 ### Table of contents
 
@@ -21,13 +21,13 @@ brew install --cask tannin
 
 The cask needs macOS 27 or later.
 
-Homebrew's main cask repository takes only casks that pass Gatekeeper, and tannin is not signed
+Homebrew's main cask repository takes only casks that pass Gatekeeper, and Tannin is not signed
 with an Apple Developer ID, so it is in this tap.
 
 ## Opening the application the first time
 
 macOS refuses the application on the first start. The steps are in the "Installing" section of the
-[tannin README](https://github.com/tannin-app/tannin#installing). The application is signed with the
+[Tannin README](https://github.com/tannin-app/tannin#installing). The application is signed with the
 certificate "Tannin Code Signing", SHA-1 `E4A3BD8BEB15FB0AF94C9D413C88A1198D1B0B01`.
 
 ## Updating and removing
