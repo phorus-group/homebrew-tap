@@ -8,7 +8,7 @@ cask "tannin" do
   homepage "https://github.com/phorus-group/tannin"
 
   auto_updates true
-  depends_on macos: :golden_gate
+  depends_on macos: :sequoia
 
   app "Tannin.app"
 
