@@ -17,7 +17,7 @@ jobs:
       contents: read
       checks: read
     with:
-      tap: tannin-app/tap
+      tap: phorus-group/tap
       casks: tannin
       slack-failure-channel: ${{ vars.SLACK_FAILURE_CHANNEL }}
     secrets:

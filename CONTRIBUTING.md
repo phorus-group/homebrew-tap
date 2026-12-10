@@ -2,7 +2,7 @@
 
 ## Submitting issues
 
-Issues about the application go to [tannin](https://github.com/tannin-app/tannin/issues). Issues
+Issues about the application go to [tannin](https://github.com/phorus-group/tannin/issues). Issues
 about installing with Homebrew go here.
 
 ## Submitting PRs
