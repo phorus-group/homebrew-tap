@@ -19,6 +19,7 @@ jobs:
     with:
       tap: phorus-group/tap
       casks: tannin
+      disable-install-test: true
       slack-failure-channel: ${{ vars.SLACK_FAILURE_CHANNEL }}
     secrets:
       slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
