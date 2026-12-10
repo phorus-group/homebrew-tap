@@ -1,0 +1,165 @@
+name: Reusable workflow to audit and install the casks of a Homebrew tap on macOS
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: "Runner label for the build and test jobs"
+        type: string
+        required: false
+        default: "macos-26"
+      working-directory:
+        description: "Not read, the tap is the repository root"
+        type: string
+        required: false
+        default: "."
+      tap:
+        description: "Name of the tap, such as phorus-group/tap"
+        type: string
+        required: false
+        default: ""
+      casks:
+        description: "Space-separated casks to audit and install"
+        type: string
+        required: false
+        default: ""
+      disable-install-test:
+        description: "Disable the install test job"
+        type: boolean
+        required: false
+        default: false
+      disable-enforce-all-checks:
+        description: "Disable the enforce all checks job, for callers that have their own"
+        type: boolean
+        required: false
+        default: false
+      slack-releases-channel:
+        description: "Slack channel ID for release pipeline notifications. If empty, no notification is sent"
+        type: string
+        required: false
+        default: ""
+      slack-failure-channel:
+        description: "Slack channel ID for pipeline failure notifications"
+        type: string
+        required: false
+        default: ""
+      publish-environment:
+        description: "GitHub Environment for the publish job. If empty, no environment is used"
+        type: string
+        required: false
+        default: ""
+      publish-environment-url:
+        description: "URL shown in the GitHub deployments view for the publish environment"
+        type: string
+        required: false
+        default: ""
+    secrets:
+      slack-bot-token:
+        description: "Slack Bot User OAuth Token (xoxb-...)"
+        required: false
+    outputs:
+      slack-failure-thread-ts:
+        description: "Slack thread timestamp for the failure notification message"
+        value: ${{ jobs.notify-end.outputs.notifications-thread-ts || jobs.notify-start.outputs.notifications-thread-ts }}
+
+jobs:
+  notify-start:
+    name: Notify pipeline started
+    if: ${{ inputs.slack-failure-channel != '' || inputs.slack-releases-channel != '' }}
+    runs-on: ubuntu-latest
+    outputs:
+      notifications-thread-ts: ${{ steps.slack.outputs.notifications-thread-ts }}
+    steps:
+      - uses: phorus-group/slack-pipeline-notify-action@main
+        id: slack
+        with:
+          slack-token: ${{ secrets.slack-bot-token }}
+          notifications-channel: ${{ inputs.slack-failure-channel }}
+          status: running
+          releases-channel: ${{ inputs.slack-releases-channel }}
+          release: ${{ github.event_name == 'release' }}
+          release-url: ${{ github.event.release.html_url }}
+
+  audit:
+    name: Audit casks
+    runs-on: ${{ inputs.runs-on }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Tap this repository
+        env:
+          TAP: ${{ inputs.tap }}
+        run: |
+          brew tap "$TAP" "$GITHUB_WORKSPACE"
+          brew trust --tap "$TAP"
+
+      - name: Run brew style and brew audit
+        env:
+          TAP: ${{ inputs.tap }}
+          CASKS: ${{ inputs.casks }}
+        run: |
+          read -r -a casks <<< "$CASKS"
+          brew style --cask "${casks[@]/#/$TAP/}"
+          brew audit --cask "${casks[@]/#/$TAP/}"
+
+  install-test:
+    name: Install test
+    needs: [audit]
+    if: ${{ !inputs.disable-install-test }}
+    runs-on: ${{ inputs.runs-on }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install each cask
+        env:
+          TAP: ${{ inputs.tap }}
+          CASKS: ${{ inputs.casks }}
+        run: |
+          brew tap "$TAP" "$GITHUB_WORKSPACE"
+          brew trust --tap "$TAP"
+          read -r -a casks <<< "$CASKS"
+          {
+            echo "## Install test"
+            echo "| Cask | xattr -l of the application |"
+            echo "| --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for cask in "${casks[@]}"; do
+            brew install --cask "$TAP/$cask"
+            app="$(brew info --cask --json=v2 "$TAP/$cask" | jq -r '.casks[0].artifacts[] | select(.app) | .app[0]')"
+            attributes="$(xattr -l "/Applications/$app" | tr '\n' ' ')"
+            echo "| $cask | ${attributes:-none} |" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  enforce-all-checks:
+    name: Enforce all checks
+    needs: [audit, install-test]
+    if: ${{ !failure() && !cancelled() && !inputs.disable-enforce-all-checks && github.ref_name != github.event.repository.default_branch && github.event_name != 'release' }}
+    runs-on: ubuntu-latest
+    permissions:
+      checks: read
+    steps:
+      - name: Enforce all checks
+        uses: poseidon/wait-for-status-checks@main
+        with:
+          token: ${{ github.token }}
+          ignore_pattern: ".*Enforce all checks"
+
+  notify-end:
+    name: Notify pipeline finished
+    needs: [audit, install-test, enforce-all-checks]
+    if: ${{ always() && (inputs.slack-failure-channel != '' || inputs.slack-releases-channel != '') }}
+    runs-on: ubuntu-latest
+    outputs:
+      notifications-thread-ts: ${{ steps.slack.outputs.notifications-thread-ts }}
+    steps:
+      - uses: phorus-group/slack-pipeline-notify-action@main
+        id: slack
+        with:
+          slack-token: ${{ secrets.slack-bot-token }}
+          notifications-channel: ${{ inputs.slack-failure-channel }}
+          status: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
+          releases-channel: ${{ inputs.slack-releases-channel }}
+          release: ${{ github.event_name == 'release' }}
+          release-url: ${{ github.event.release.html_url }}

@@ -12,7 +12,7 @@ on:
 
 jobs:
   tap:
-    uses: phorus-group/workflows/.github/workflows/mac.tap.brew.yml@main
+    uses: ./.github/workflows/mac.tap.brew.yml
     permissions:
       contents: read
       checks: read
