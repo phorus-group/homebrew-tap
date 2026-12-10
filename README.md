@@ -16,8 +16,11 @@ The Homebrew tap of [Tannin](https://github.com/phorus-group/tannin).
 
 ```bash
 brew tap phorus-group/tap
+brew trust --tap phorus-group/tap
 brew install --cask tannin
 ```
+
+Homebrew loads a cask from a tap outside its own repositories only after `brew trust`.
 
 The cask needs macOS 27 or later.
 
