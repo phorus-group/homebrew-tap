@@ -18,9 +18,8 @@ jobs:
       checks: read
     with:
       tap: phorus-group/tap
-      casks: tannin
       disable-install-test: true
-      slack-failure-channel: ${{ vars.SLACK_FAILURE_CHANNEL }}
+      slack-failure-channel: "C0AMP6VM0EB"
     secrets:
       slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
 
@@ -29,7 +28,7 @@ jobs:
     if: ${{ failure() }}
     uses: phorus-group/workflows/.github/workflows/ci-assistant.yml@main
     with:
-      slack-failure-channel: ${{ vars.SLACK_FAILURE_CHANNEL }}
+      slack-failure-channel: "C0AMP6VM0EB"
       slack-thread-ts: ${{ needs.tap.outputs.slack-failure-thread-ts }}
       admin-users: ${{ vars.CI_ASSISTANT_ADMIN_USERS }}
       banned-users: ${{ vars.CI_ASSISTANT_BANNED_USERS }}
