@@ -49,4 +49,5 @@ See [Contributing guidelines](CONTRIBUTING.md).
 
 ## Authors and acknowledgment
 
-Developed and maintained by the [Phorus Group](https://phorus.group) team.
+Developed and maintained by the [Phorus Group](https://phorus.group) team. Tannin is built on the
+projects in its [NOTICE.md](https://github.com/tannin-app/tannin/blob/main/NOTICE.md).
