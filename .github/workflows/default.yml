@@ -5,10 +5,22 @@ on:
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".github/workflows/**"
+      - ".github/dependabot.yml"
+      - "LICENSE"
     types: [opened, edited, synchronize]
   push:
     branches:
       - main
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".github/workflows/**"
+      - ".github/dependabot.yml"
+      - "LICENSE"
 
 jobs:
   notify-start:
