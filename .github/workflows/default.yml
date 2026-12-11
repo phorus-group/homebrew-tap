@@ -11,25 +11,101 @@ on:
       - main
 
 jobs:
-  tap:
-    uses: ./.github/workflows/mac.tap.brew.yml
+  notify-start:
+    name: tap / Notify pipeline started
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       checks: read
-    with:
-      tap: phorus-group/tap
-      disable-install-test: true
-      slack-failure-channel: "C0AMP6VM0EB"
-    secrets:
-      slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+    outputs:
+      notifications-thread-ts: ${{ steps.slack.outputs.notifications-thread-ts }}
+    steps:
+      - uses: phorus-group/slack-pipeline-notify-action@main
+        id: slack
+        with:
+          slack-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          notifications-channel: "C0AMP6VM0EB"
+          status: running
+          releases-channel: ""
+          release: ${{ github.event_name == 'release' }}
+          release-url: ${{ github.event.release.html_url }}
+
+  audit:
+    name: tap / Audit casks
+    runs-on: macos-26
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Tap this repository
+        env:
+          TAP: phorus-group/tap
+        run: |
+          brew tap "$TAP" "$GITHUB_WORKSPACE"
+          brew trust --tap "$TAP"
+
+      - name: Run brew style and brew audit on every cask and formula
+        env:
+          TAP: phorus-group/tap
+        run: |
+          for kind in cask formula; do
+            folder=Casks
+            [ "$kind" = formula ] && folder=Formula
+            names=()
+            for file in "$folder"/*.rb; do
+              if [ -e "$file" ]; then names+=("$TAP/$(basename "$file" .rb)"); fi
+            done
+            if [ "${#names[@]}" -gt 0 ]; then
+              brew style "--$kind" "${names[@]}"
+              brew audit "--$kind" "${names[@]}"
+            fi
+          done
+
+  enforce-all-checks:
+    name: tap / Enforce all checks
+    needs: [audit]
+    if: ${{ !failure() && !cancelled() && github.ref_name != github.event.repository.default_branch && github.event_name != 'release' }}
+    runs-on: ubuntu-latest
+    permissions:
+      checks: read
+    steps:
+      - name: Enforce all checks
+        uses: poseidon/wait-for-status-checks@main
+        with:
+          token: ${{ github.token }}
+          ignore_pattern: ".*Enforce all checks"
+
+  notify-end:
+    name: tap / Notify pipeline finished
+    needs: [audit, enforce-all-checks]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      notifications-thread-ts: ${{ steps.slack.outputs.notifications-thread-ts }}
+    steps:
+      - uses: phorus-group/slack-pipeline-notify-action@main
+        id: slack
+        with:
+          slack-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          notifications-channel: "C0AMP6VM0EB"
+          status: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
+          releases-channel: ""
+          release: ${{ github.event_name == 'release' }}
+          release-url: ${{ github.event.release.html_url }}
 
   ci-assistant:
-    needs: [tap]
+    needs: [notify-start, audit, enforce-all-checks, notify-end]
     if: ${{ failure() }}
     uses: phorus-group/workflows/.github/workflows/ci-assistant.yml@main
     with:
       slack-failure-channel: "C0AMP6VM0EB"
-      slack-thread-ts: ${{ needs.tap.outputs.slack-failure-thread-ts }}
+      slack-thread-ts: ${{ needs.notify-end.outputs.notifications-thread-ts || needs.notify-start.outputs.notifications-thread-ts }}
       admin-users: ${{ vars.CI_ASSISTANT_ADMIN_USERS }}
       banned-users: ${{ vars.CI_ASSISTANT_BANNED_USERS }}
       github-app-id: "3210197"
