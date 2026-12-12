@@ -1,6 +1,6 @@
 cask "tannin" do
-  version "2026.12.1,0000000"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  version "2026.12.1,ddf9f662"
+  sha256 "c413031355763fc1057d1756117d6a57dd61388edc1c38426cbabaf36ee36b4f"
 
   url "https://github.com/phorus-group/tannin/releases/download/v#{version.csv.first}-#{version.csv.second}/Tannin-#{version.csv.first}.dmg"
   name "Tannin"
